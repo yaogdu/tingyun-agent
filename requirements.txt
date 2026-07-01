@@ -1,0 +1,13 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+pydantic==2.10.4
+PyYAML==6.0.2
+httpx==0.28.1
+langgraph==0.2.60
+temporalio==1.8.0
+pymilvus==2.5.3
+minio==7.2.12
+langfuse==2.57.11
+markdown==3.7
+numpy==2.2.1

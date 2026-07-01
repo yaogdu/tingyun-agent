@@ -1,0 +1,14 @@
+.env
+.DS_Store
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+web/node_modules
+web/dist
+data/uploads/*
+data/storage/*
+!.gitkeep
+基调听云AI研发工程师实操题.pdf

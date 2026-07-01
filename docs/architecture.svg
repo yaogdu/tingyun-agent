@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620" role="img" aria-labelledby="title desc">
+  <title id="title">多源文档智能问答 Agent 系统架构</title>
+  <desc id="desc">展示浏览器、FastAPI、LangGraph、Temporal Worker、MinIO、Milvus、Embedding、DeepSeek、AgentLedger 和 Langfuse 之间的关系。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .band { fill: #eef2ff; stroke: #c7d2fe; stroke-width: 1.2; }
+      .box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.4; rx: 10; }
+      .primary { fill: #eff6ff; stroke: #60a5fa; }
+      .storage { fill: #ecfdf5; stroke: #34d399; }
+      .external { fill: #fff7ed; stroke: #fb923c; }
+      .obs { fill: #f5f3ff; stroke: #a78bfa; }
+      .title { font: 700 28px Arial, sans-serif; fill: #0f172a; }
+      .section { font: 700 15px Arial, sans-serif; fill: #334155; }
+      .text { font: 600 15px Arial, sans-serif; fill: #1e293b; }
+      .small { font: 12px Arial, sans-serif; fill: #64748b; }
+      .arrow { stroke: #475569; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+      .dash { stroke-dasharray: 5 5; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="620" rx="18"/>
+  <text class="title" x="36" y="48">多源文档智能问答 Agent 系统架构</text>
+
+  <rect class="band" x="34" y="80" width="1052" height="180" rx="14"/>
+  <text class="section" x="58" y="112">用户与应用层</text>
+  <rect class="box primary" x="58" y="132" width="170" height="82"/>
+  <text class="text" x="88" y="164">Browser</text>
+  <text class="small" x="82" y="188">React 工作台</text>
+
+  <rect class="box primary" x="300" y="120" width="220" height="108"/>
+  <text class="text" x="336" y="152">App Container</text>
+  <text class="small" x="332" y="176">FastAPI + 静态前端</text>
+  <text class="small" x="332" y="196">模型 / 知识库 / Agent API</text>
+
+  <rect class="box primary" x="590" y="120" width="220" height="108"/>
+  <text class="text" x="632" y="152">LangGraph</text>
+  <text class="small" x="626" y="176">问题改写 / 检索 / 拒答</text>
+  <text class="small" x="626" y="196">生成 / 引用 / 审计</text>
+
+  <rect class="box external" x="880" y="132" width="170" height="82"/>
+  <text class="text" x="914" y="164">DeepSeek</text>
+  <text class="small" x="914" y="188">OpenAI-compatible</text>
+
+  <path class="arrow" d="M228 173 H300"/>
+  <path class="arrow" d="M520 174 H590"/>
+  <path class="arrow" d="M810 174 H880"/>
+
+  <rect class="band" x="34" y="294" width="1052" height="178" rx="14"/>
+  <text class="section" x="58" y="326">索引与存储层</text>
+  <rect class="box primary" x="58" y="346" width="186" height="82"/>
+  <text class="text" x="92" y="378">Temporal</text>
+  <text class="small" x="82" y="402">索引工作流调度</text>
+
+  <rect class="box primary" x="302" y="346" width="186" height="82"/>
+  <text class="text" x="338" y="378">Worker</text>
+  <text class="small" x="326" y="402">文档切分与入库</text>
+
+  <rect class="box storage" x="548" y="346" width="150" height="82"/>
+  <text class="text" x="594" y="378">MinIO</text>
+  <text class="small" x="578" y="402">文档原文</text>
+
+  <rect class="box storage" x="742" y="346" width="150" height="82"/>
+  <text class="text" x="788" y="378">Milvus</text>
+  <text class="small" x="770" y="402">向量与 metadata</text>
+
+  <rect class="box external" x="936" y="346" width="124" height="82"/>
+  <text class="text" x="960" y="378">Embedding</text>
+  <text class="small" x="956" y="402">/embed 服务</text>
+
+  <path class="arrow" d="M410 228 V300 C410 324 244 324 244 386 H302"/>
+  <path class="arrow" d="M244 386 H302"/>
+  <path class="arrow" d="M488 386 H548"/>
+  <path class="arrow" d="M488 404 C610 456 730 456 802 428"/>
+  <path class="arrow" d="M488 368 C650 300 850 300 936 374"/>
+  <path class="arrow" d="M817 346 V240 C817 218 786 210 768 210"/>
+
+  <rect class="band" x="34" y="506" width="1052" height="78" rx="14"/>
+  <text class="section" x="58" y="536">可观测与运行数据</text>
+  <rect class="box obs" x="250" y="522" width="190" height="42"/>
+  <text class="text" x="284" y="548">AgentLedger SQLite</text>
+  <rect class="box obs" x="500" y="522" width="190" height="42"/>
+  <text class="text" x="546" y="548">Langfuse 可选</text>
+  <rect class="box obs" x="750" y="522" width="190" height="42"/>
+  <text class="text" x="784" y="548">App SQLite 配置</text>
+
+  <path class="arrow dash" d="M690 228 C650 298 588 430 440 522"/>
+  <path class="arrow dash" d="M718 228 C692 318 660 440 602 522"/>
+  <path class="arrow dash" d="M410 228 C458 334 622 452 750 522"/>
+</svg>

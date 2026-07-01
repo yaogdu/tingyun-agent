@@ -1,0 +1,162 @@
+server:
+  host: "0.0.0.0"
+  port: 8000
+
+sources:
+  local:
+    enabled: true
+    path: "/app/data/knowledge"
+    patterns: ["**/*.md", "**/*.txt"]
+  upload:
+    enabled: true
+    path: "/app/data/uploads"
+    allowed_extensions: [".md", ".txt"]
+    max_file_mb: 10
+
+storage:
+  minio:
+    endpoint: "minio:9000"
+    access_key_env: "MINIO_ROOT_USER"
+    secret_key_env: "MINIO_ROOT_PASSWORD"
+    secure: false
+    bucket: "knowledge-docs"
+
+vector_store:
+  milvus:
+    uri: "http://milvus:19530"
+    collection: "knowledge_chunks"
+    metric_type: "COSINE"
+    index_type: "AUTOINDEX"
+    dimension: "${EMBEDDING_DIMENSION}"
+
+temporal:
+  target_host: "temporal:7233"
+  namespace: "default"
+  task_queue: "rag-indexing"
+  enabled: true
+
+rag:
+  chunk_size: 512
+  chunk_overlap: 64
+  top_k: 5
+  min_score: 0.35
+
+embedding:
+  provider: "local_http"
+  base_url: "${EMBEDDING_BASE_URL}"
+  api_key: "${EMBEDDING_API_KEY}"
+  model: "${EMBEDDING_MODEL}"
+  dimension: "${EMBEDDING_DIMENSION}"
+  batch_size: 16
+  timeout_seconds: 60
+
+llm:
+  provider: "deepseek"
+  base_url: "${DEEPSEEK_BASE_URL}"
+  api_key: "${DEEPSEEK_API_KEY}"
+  model: "${DEEPSEEK_MODEL}"
+  temperature: 0
+  timeout_seconds: 60
+
+agent:
+  graph_recursion_limit: 20
+  refuse_when_no_context: true
+  system_prompt_path: "config/prompts/rag_system.md"
+  max_history_turns: 2
+
+agentledger:
+  enabled: true
+  storage_url: "sqlite:////app/data/storage/agentledger/ledger.db"
+
+observability:
+  langfuse:
+    enabled: "${LANGFUSE_ENABLED}"
+    host: "${LANGFUSE_HOST}"
+    public_key_env: "LANGFUSE_PUBLIC_KEY"
+    secret_key_env: "LANGFUSE_SECRET_KEY"
+
+ui:
+  show_citations: true
+  show_trace: true
+
+catalog:
+  db_path: "/app/data/storage/app/app.db"
+
+model_catalog:
+  llm:
+    - id: "deepseek-v4-flash"
+      name: "DeepSeek V4 Flash"
+      kind: "llm"
+      provider: "deepseek"
+      base_url: "${DEEPSEEK_BASE_URL}"
+      api_key: "${DEEPSEEK_API_KEY}"
+      model: "deepseek-v4-flash"
+      timeout_seconds: 60
+      description: "默认演示模型，低延迟问答。"
+    - id: "deepseek-chat"
+      name: "DeepSeek Chat"
+      kind: "llm"
+      provider: "deepseek"
+      base_url: "${DEEPSEEK_BASE_URL}"
+      api_key: "${DEEPSEEK_API_KEY}"
+      model: "deepseek-chat"
+      timeout_seconds: 60
+      description: "默认问答模型，兼容 DeepSeek OpenAI API。"
+    - id: "deepseek-reasoner"
+      name: "DeepSeek Reasoner"
+      kind: "llm"
+      provider: "deepseek"
+      base_url: "${DEEPSEEK_BASE_URL}"
+      api_key: "${DEEPSEEK_API_KEY}"
+      model: "deepseek-reasoner"
+      timeout_seconds: 90
+      description: "适合更复杂推理，延迟和成本更高。"
+  embedding:
+    - id: "infra-bge-small-zh"
+      name: "Infra BGE Small zh"
+      kind: "embedding"
+      provider: "local_http"
+      base_url: "http://embedding:8000"
+      api_key: ""
+      model: "BAAI/bge-small-zh-v1.5"
+      dimension: 512
+      batch_size: 16
+      timeout_seconds: 60
+      description: "默认使用本仓库 standalone /embed 服务；也可复用同网络下的外部 embedding 服务。"
+    - id: "fastgpt-bge-m3"
+      name: "FastGPT BGE-M3"
+      kind: "embedding"
+      provider: "openai_compatible"
+      base_url: "${FASTGPT_EMBEDDING_BASE_URL}"
+      api_key: "${FASTGPT_EMBEDDING_API_KEY}"
+      model: "bge-m3"
+      dimension: 1024
+      batch_size: 16
+      timeout_seconds: 60
+      description: "参考 FastGPT vectorModels，可通过 .env 指向 OneAPI/FastGPT 兼容地址。"
+
+knowledge_bases:
+  - id: "sample-kb"
+    name: "内置示例知识库"
+    description: "题目验收用知识库，内置 5 篇示例文档。"
+    source_path: "/app/data/knowledge"
+    upload_path: "/app/data/uploads/sample-kb"
+    patterns: ["**/*.md", "**/*.txt"]
+    allowed_extensions: [".md", ".txt"]
+    embedding_model_id: "infra-bge-small-zh"
+    collection: "kb_sample_kb_chunks"
+
+agents:
+  - id: "default-rag-agent"
+    name: "文档问答 Agent"
+    description: "绑定内置示例知识库，回答发布、故障、可观测相关验收问题。"
+    knowledge_base_id: "sample-kb"
+    llm_model_id: "deepseek-v4-flash"
+    system_prompt_path: "config/prompts/rag_system.md"
+    example_questions:
+      - "发布前需要完成哪些检查？"
+      - "P1 故障应该怎么响应？"
+      - "服务上线后需要接入哪些可观测能力？"
+    top_k: 5
+    min_score: 0.35
+    max_history_turns: 2

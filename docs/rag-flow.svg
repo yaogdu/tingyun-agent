@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" role="img" aria-labelledby="title desc">
+  <title id="title">多源文档智能问答 Agent 处理流程</title>
+  <desc id="desc">展示文档索引和问答生成两条流程。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .lane { fill: #ffffff; stroke: #dbe3ee; stroke-width: 1.4; rx: 16; }
+      .step { fill: #eff6ff; stroke: #60a5fa; stroke-width: 1.3; rx: 10; }
+      .store { fill: #ecfdf5; stroke: #34d399; }
+      .decision { fill: #fff7ed; stroke: #fb923c; }
+      .done { fill: #f5f3ff; stroke: #a78bfa; }
+      .title { font: 700 28px Arial, sans-serif; fill: #0f172a; }
+      .lane-title { font: 700 18px Arial, sans-serif; fill: #1e293b; }
+      .text { font: 700 14px Arial, sans-serif; fill: #1e293b; }
+      .small { font: 12px Arial, sans-serif; fill: #64748b; }
+      .arrow { stroke: #475569; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1120" height="640" rx="18"/>
+  <text class="title" x="36" y="48">多源文档智能问答 Agent 处理流程</text>
+
+  <rect class="lane" x="34" y="82" width="1052" height="232"/>
+  <text class="lane-title" x="58" y="118">A. 文档索引流程</text>
+  <rect class="step" x="58" y="148" width="132" height="80"/>
+  <text class="text" x="82" y="178">文档来源</text>
+  <text class="small" x="78" y="202">本地目录 / 上传</text>
+
+  <rect class="store" x="230" y="148" width="132" height="80"/>
+  <text class="text" x="270" y="178">MinIO</text>
+  <text class="small" x="256" y="202">保存原文对象</text>
+
+  <rect class="step" x="402" y="148" width="132" height="80"/>
+  <text class="text" x="434" y="178">切分</text>
+  <text class="small" x="424" y="202">章节 + Chunk</text>
+
+  <rect class="step" x="574" y="148" width="132" height="80"/>
+  <text class="text" x="612" y="178">Embedding</text>
+  <text class="small" x="604" y="202">批量向量化</text>
+
+  <rect class="store" x="746" y="148" width="132" height="80"/>
+  <text class="text" x="788" y="178">Milvus</text>
+  <text class="small" x="770" y="202">写入向量与元数据</text>
+
+  <rect class="done" x="918" y="148" width="132" height="80"/>
+  <text class="text" x="954" y="178">就绪</text>
+  <text class="small" x="944" y="202">可被 Agent 检索</text>
+
+  <path class="arrow" d="M190 188 H230"/>
+  <path class="arrow" d="M362 188 H402"/>
+  <path class="arrow" d="M534 188 H574"/>
+  <path class="arrow" d="M706 188 H746"/>
+  <path class="arrow" d="M878 188 H918"/>
+
+  <rect class="lane" x="34" y="350" width="1052" height="242"/>
+  <text class="lane-title" x="58" y="386">B. 问答流程</text>
+  <rect class="step" x="58" y="420" width="132" height="80"/>
+  <text class="text" x="88" y="450">提问</text>
+  <text class="small" x="76" y="474">携带历史上下文</text>
+
+  <rect class="step" x="222" y="420" width="132" height="80"/>
+  <text class="text" x="250" y="450">问题改写</text>
+  <text class="small" x="244" y="474">补全追问语义</text>
+
+  <rect class="store" x="386" y="420" width="132" height="80"/>
+  <text class="text" x="430" y="450">检索</text>
+  <text class="small" x="412" y="474">Milvus Top K</text>
+
+  <rect class="decision" x="550" y="420" width="132" height="80"/>
+  <text class="text" x="584" y="450">阈值判断</text>
+  <text class="small" x="574" y="474">无上下文则拒答</text>
+
+  <rect class="step" x="714" y="382" width="132" height="80"/>
+  <text class="text" x="750" y="412">DeepSeek</text>
+  <text class="small" x="738" y="436">基于上下文生成</text>
+
+  <rect class="done" x="714" y="498" width="132" height="80"/>
+  <text class="text" x="752" y="528">拒答</text>
+  <text class="small" x="734" y="552">知识库中未找到</text>
+
+  <rect class="done" x="918" y="420" width="132" height="80"/>
+  <text class="text" x="946" y="450">返回答案</text>
+  <text class="small" x="936" y="474">引用来源 + 执行轨迹</text>
+
+  <path class="arrow" d="M190 460 H222"/>
+  <path class="arrow" d="M354 460 H386"/>
+  <path class="arrow" d="M518 460 H550"/>
+  <path class="arrow" d="M682 446 C704 428 704 422 714 422"/>
+  <path class="arrow" d="M682 474 C704 506 704 530 714 538"/>
+  <path class="arrow" d="M846 422 H918"/>
+  <path class="arrow" d="M846 538 C886 538 886 460 918 460"/>
+</svg>
