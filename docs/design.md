@@ -65,13 +65,13 @@ LLM 与 embedding：
 - Dockerfile：构建应用容器。
 - docker-compose.yml：启动完整依赖栈。
 - start.sh / restart.sh / stop.sh：容器内服务脚本，由 Dockerfile 和 docker-compose 调用。
-- start_mac.sh / restart_mac.sh / stop_mac.sh：Mac/Linux 宿主机脚本，用于一键启动、重启、停止 Docker Compose；默认 `MODE=standalone` 启动本仓库完整基础设施。
+- start_mac.sh / restart_mac.sh / stop_mac.sh：Mac/Linux 宿主机脚本，用于包装 Docker Compose 启动、重启、停止完整依赖栈。
 - `standalone` profile：启动本项目自带 MinIO、Milvus、Temporal/Postgres 和轻量 embedding 服务，作为对外交付默认模式。
 - Compose 挂载的服务配置随仓库提交；未使用或没有被 Compose 引用的配置不提交。
 
 ## 3. 项目结构
 
-项目结构参考 PDF 中建议结构，并补充 Docker 和 infra 配置：
+项目结构参考 PDF 中建议结构，并补充 Docker 配置：
 
 ```text
 project/
@@ -598,7 +598,7 @@ Q2: 那回滚怎么做？
   "chunks": 42,
   "milvus_collection": "kb_sample_kb_chunks",
   "llm_model": "deepseek-v4-flash",
-  "embedding_model": "infra-bge-small-zh",
+  "embedding_model": "local-bge-small-zh",
   "last_index_status": "completed",
   "temporal_enabled": true
 }
@@ -858,8 +858,9 @@ POSTGRES_PASSWORD=postgres
 
 - 用到的服务配置必须提交。
 - 没用到、没挂载、没有被 README 引用的配置不提交。
-- 默认配置应支持 `./start_mac.sh` 后启动完整 Docker 依赖栈。
-- `start_mac.sh` / `restart_mac.sh` / `stop_mac.sh` 是宿主机交付入口，当前不纳入自动化验证；容器内 `start.sh` / `restart.sh` / `stop.sh` 随镜像复制并由 Compose 调用。
+- 默认配置应支持 `docker compose --profile standalone up -d --build` 后启动完整 Docker 依赖栈。
+- `start.sh` / `restart.sh` / `stop.sh` 是容器内脚本，随镜像复制并由 Compose 调用。
+- `start_mac.sh` / `restart_mac.sh` / `stop_mac.sh` 是 Mac/Linux 宿主机包装脚本，当前不纳入自动化验证。
 
 ## 14. 示例知识库与验收问题
 
@@ -905,6 +906,12 @@ README 中准备 3 个标准问题：
 ```bash
 cp .env.example .env
 # 填写 DEEPSEEK_API_KEY
+docker compose --profile standalone up -d --build
+```
+
+Mac/Linux 宿主机也可以使用包装脚本启动：
+
+```bash
 ./start_mac.sh
 ```
 

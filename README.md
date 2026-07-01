@@ -59,29 +59,25 @@ DEEPSEEK_API_KEY=sk-xxx
 APP_PORT=18080
 ```
 
-### 2. 一键启动完整 Docker 服务
+### 2. Docker 启动完整服务
 
-Mac/Linux 宿主机执行：
+对方 clone 仓库后，只需要本机安装 Docker，即可直接通过 Docker Compose 启动完整依赖栈，不需要提前准备其他服务：
 
 ```bash
-./start_mac.sh
+docker compose --profile standalone up -d --build
 ```
 
-脚本会通过 Docker Compose 启动本项目需要的 MinIO、Milvus、Temporal/Postgres、Embedding、App 和 Worker。对方 clone 仓库后只需要本机安装 Docker，不需要提前准备其他服务。
-
-说明：`start_mac.sh` / `restart_mac.sh` / `stop_mac.sh` 是 Mac/Linux 宿主机脚本，用于管理 Docker Compose。当前交付版本不把这套宿主机脚本纳入自动化验证，验收时可按实际 Docker 环境执行。
-
-容器内脚本：
+Compose 会启动本项目需要的 MinIO、Milvus、Temporal/Postgres、Embedding、App 和 Worker，并在容器内调用脚本启动对应进程：
 
 - `start.sh`：Docker 容器入口，根据 `SERVICE=app|worker|embedding` 启动对应进程。
-- `restart.sh`：在容器内向 PID 1 发送 HUP，重启当前服务进程。
-- `stop.sh`：在容器内向 PID 1 发送 TERM，停止当前容器服务。
+- `restart.sh`：容器内脚本，向 PID 1 发送 HUP，重启当前容器服务进程。
+- `stop.sh`：容器内脚本，向 PID 1 发送 TERM，停止当前容器服务进程。
 
-也可以直接使用 Compose 启动完整依赖栈：
+停止或重启完整 Docker 服务：
 
 ```bash
-docker network create infra
-docker compose --profile standalone up -d --build
+docker compose --profile standalone restart
+docker compose --profile standalone down
 ```
 
 常用访问地址：
@@ -93,7 +89,19 @@ docker compose --profile standalone up -d --build
 
 如果修改了 `.env` 中的 `APP_PORT`，Web UI 端口以实际配置为准。
 
-### 3. 页面配置与验证
+### 3. Mac/Linux 宿主机脚本启动
+
+`start_mac.sh` / `restart_mac.sh` / `stop_mac.sh` 是 Mac/Linux 宿主机脚本，是对 Docker Compose 命令的包装；`start_mac.sh` 会自动创建 `.env` 和本地数据目录，然后执行 Compose 启动。
+
+```bash
+./start_mac.sh
+./restart_mac.sh
+./stop_mac.sh
+```
+
+当前交付版本不把这套宿主机脚本纳入自动化验证；验收时如果要使用脚本，可按实际 Docker 环境执行。
+
+### 4. 页面配置与验证
 
 1. 打开 `http://localhost:18080`。
 2. 进入“模型”菜单，确认 DeepSeek LLM 模型已配置 API Key；如果 `.env` 未填写 key，可以直接在页面编辑并保存。
@@ -101,13 +109,6 @@ docker compose --profile standalone up -d --build
 4. 进入“Agent”菜单，打开“文档问答 Agent”，确认已绑定内置示例知识库和 DeepSeek 模型。
 5. 点击三个预置问题进行问答，确认回答下方展示引用来源、分数、Run id 和 LLM 调用状态。
 6. 输入知识库外问题，例如“公司今年的销售额是多少？”，确认系统返回「知识库中未找到」且显示未调用 LLM。
-
-### 4. 停止或重启
-
-```bash
-./restart_mac.sh
-./stop_mac.sh
-```
 
 ## AI 使用说明
 
@@ -122,7 +123,7 @@ docker compose --profile standalone up -d --build
 默认模型配置集中在 [config/example.yaml](config/example.yaml) 的 `model_catalog`，页面“模型”菜单也可以新增运行时模型：
 
 - `model_catalog.llm`：Agent 可选 LLM，例如 `deepseek-chat`、`deepseek-reasoner`
-- `model_catalog.embedding`：知识库可选 embedding，例如 `infra-bge-small-zh`、`fastgpt-bge-m3`
+- `model_catalog.embedding`：知识库可选 embedding，例如 `local-bge-small-zh`、`fastgpt-bge-m3`
 - 页面新增或修改的模型会写入 `data/storage/app/app.db`
 - 模型配置包含 `provider`、`base_url`、`api_key`、`model`、`dimension`、`batch_size`、`timeout_seconds`
 - API 不返回明文 key，只返回该模型是否已配置 key

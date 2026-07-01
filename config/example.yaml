@@ -112,8 +112,8 @@ model_catalog:
       timeout_seconds: 90
       description: "适合更复杂推理，延迟和成本更高。"
   embedding:
-    - id: "infra-bge-small-zh"
-      name: "Infra BGE Small zh"
+    - id: "local-bge-small-zh"
+      name: "Local BGE Small zh"
       kind: "embedding"
       provider: "local_http"
       base_url: "http://embedding:8000"
@@ -122,7 +122,7 @@ model_catalog:
       dimension: 512
       batch_size: 16
       timeout_seconds: 60
-      description: "默认使用本仓库 standalone /embed 服务；也可复用同网络下的外部 embedding 服务。"
+      description: "默认使用本仓库 standalone /embed 服务。"
     - id: "fastgpt-bge-m3"
       name: "FastGPT BGE-M3"
       kind: "embedding"
@@ -143,7 +143,7 @@ knowledge_bases:
     upload_path: "/app/data/uploads/sample-kb"
     patterns: ["**/*.md", "**/*.txt"]
     allowed_extensions: [".md", ".txt"]
-    embedding_model_id: "infra-bge-small-zh"
+    embedding_model_id: "local-bge-small-zh"
     collection: "kb_sample_kb_chunks"
 
 agents:

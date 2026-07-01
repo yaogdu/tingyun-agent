@@ -1,7 +1,7 @@
 # 演示脚本
 
 1. 展示 `.env` 中已配置 DeepSeek，默认 embedding 使用本仓库 standalone 内置 `/embed` 服务。
-2. 在 Mac/Linux 宿主机执行 `./start_mac.sh`，脚本会启动完整 Docker 依赖栈。
+2. 执行 `docker compose --profile standalone up -d --build`，启动完整 Docker 依赖栈；Mac/Linux 宿主机也可以使用 `./start_mac.sh` 包装脚本。
 3. 打开 `http://localhost:18080`。
 4. 在左侧“知识库”菜单选择“内置示例知识库”。
 5. 展示该知识库绑定的 embedding 模型和 Milvus collection。

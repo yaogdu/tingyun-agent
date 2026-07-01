@@ -17,11 +17,6 @@ mkdir -p data/uploads \
   data/storage/agentledger \
   data/storage/app
 
-if ! docker network inspect infra >/dev/null 2>&1; then
-  docker network create infra >/dev/null
-  echo "created docker network: infra"
-fi
-
 docker compose --profile standalone up -d --build
 
 PORT=$(grep -E '^APP_PORT=' .env 2>/dev/null | tail -n 1 | cut -d= -f2- || true)
