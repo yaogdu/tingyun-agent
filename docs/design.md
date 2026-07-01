@@ -23,7 +23,7 @@
 - 所有关键行为可通过 YAML / env 配置。
 - 知识库和 Agent 均可在页面创建，模型从配置目录选择。
 - 提供 Web UI 展示最终回答、引用、检索片段和执行状态。
-- 整体通过 Docker Compose 运行；只提交实际用到并被 Compose 挂载/引用的 infra 配置。
+- 整体通过 Docker Compose 运行；提交仓库中实际用到并被 Compose 挂载/引用的服务配置。
 
 ## 2. 技术选型
 
@@ -39,14 +39,14 @@
 LLM 与 embedding：
 
 - DeepSeek Chat：通过 OpenAI-compatible API 生成回答。
-- Embedding 模型：默认使用本仓库 standalone `/embed` 服务，也支持同 Docker 网络下的外部服务和 FastGPT/OpenAI-compatible embedding endpoint。
+- Embedding 模型：默认使用本仓库 `/embed` 服务，也支持 FastGPT/OpenAI-compatible embedding endpoint。
 - 支持通过 `model_catalog` 配置切换 provider、base_url、api_key、model、dimension。
 
 存储与检索：
 
 - MinIO：文档原文对象存储，默认由本仓库 standalone profile 启动。
 - Milvus：向量数据库，保存 chunk embedding 和 metadata，默认由本仓库 standalone profile 启动。
-- Temporal/Postgres、MinIO、Milvus、embedding 服务默认通过本仓库 Compose 启动；开发机已有外部 `docker-infra` 时可显式使用 `MODE=infra` 复用同网络下的服务。
+- Temporal/Postgres、MinIO、Milvus、embedding 服务通过本仓库 Compose 启动。
 
 可观测与审计：
 
@@ -63,11 +63,11 @@ LLM 与 embedding：
 部署：
 
 - Dockerfile：构建应用容器。
-- docker-compose.yml：默认支持 standalone 完整依赖栈，也保留 `MODE=infra` 下复用外部 Docker 网络 `infra` 的精简启动能力。
+- docker-compose.yml：启动完整依赖栈。
 - start.sh / restart.sh / stop.sh：容器内服务脚本，由 Dockerfile 和 docker-compose 调用。
 - start_mac.sh / restart_mac.sh / stop_mac.sh：Mac/Linux 宿主机脚本，用于一键启动、重启、停止 Docker Compose；默认 `MODE=standalone` 启动本仓库完整基础设施。
 - `standalone` profile：启动本项目自带 MinIO、Milvus、Temporal/Postgres 和轻量 embedding 服务，作为对外交付默认模式。
-- infra 配置放在项目内 `docker-infra/`。只提交本项目实际使用的配置、初始化脚本和必要说明；未使用或没有被 Compose 引用的配置不提交。
+- Compose 挂载的服务配置随仓库提交；未使用或没有被 Compose 引用的配置不提交。
 
 ## 3. 项目结构
 
@@ -108,16 +108,6 @@ project/
 │       ├── langfuse/
 │       ├── agentledger/
 │       └── app/
-├── docker-infra/
-│   ├── milvus/
-│   │   └── embedEtcd.yaml
-│   ├── minio/
-│   │   └── create-bucket.sh
-│   ├── temporal/
-│   │   └── dynamicconfig/
-│   │       └── development-sql.yaml
-│   └── langfuse/
-│       └── README.md
 ├── docs/
 │   └── design.md
 ├── src/
@@ -169,7 +159,7 @@ project/
 
 - `config/example.yaml` 是应用主配置，必须随仓库提交。
 - `.env.example` 是环境变量模板，不包含真实密钥。
-- `docker-infra/` 只保存本项目实际使用的基础设施配置和初始化脚本，避免提交无效文件。
+- Compose 挂载目录只保存本项目实际使用的基础设施配置和初始化脚本，避免提交无效文件。
 - `data/storage/` 是 Docker volume 的本地挂载目录，可在 `.gitignore` 中忽略真实运行数据，只提交目录说明文件。
 - `data/storage/app/app.db` 存页面新增和修改的模型、知识库、Agent 配置，属于运行数据，不提交。
 - `src/app.py` 是 FastAPI 入口。
@@ -216,10 +206,10 @@ Compose 服务规划：
 
 说明：
 
-- 对外交付默认使用 `standalone`，对方无需预装或预启动 `docker-infra`。
-- 如果本机或团队环境已有 `docker-infra` 组件，可显式使用 `MODE=infra` 复用相同网络别名：`minio`、`milvus`、`temporal`、`embedding`、`langfuse-web`。
-- 本仓库仍提交 `docker-compose.yml` 和实际用到的 `docker-infra/` 配置；`standalone` profile 保证提交给面试方后也可复现运行。
-- 未被 Compose 挂载或应用读取的 infra 配置不提交，避免无效配置干扰验收。
+- 对外交付使用 `standalone` profile，一次启动完整依赖栈。
+- 面试方 clone 仓库后只需要本机安装 Docker，不需要预装或预启动其他服务。
+- 本仓库提交 `docker-compose.yml` 和实际被 Compose 挂载的服务配置，保证可复现运行。
+- 未被 Compose 挂载或应用读取的配置不提交，避免无效配置干扰验收。
 
 ## 5. 数据源与文档存储
 
@@ -341,7 +331,7 @@ rag:
 
 ### 6.4 Embedding 配置
 
-Embedding 参考当前 Docker FastGPT 中的配置思路：把 provider、base_url、model、dimension、api key 都放到配置中。默认使用 standalone 的 `local_http` `/embed` 服务；也可以显式复用外部 docker-infra embedding 或切换到 FastGPT/OpenAI-compatible embedding endpoint。
+Embedding 参考 FastGPT 的配置思路：把 provider、base_url、model、dimension、api key 都放到配置中。默认使用 `local_http` `/embed` 服务；也可以切换到 FastGPT/OpenAI-compatible embedding endpoint。
 
 默认配置形态：
 
@@ -842,19 +832,19 @@ POSTGRES_PASSWORD=postgres
 - `.env.example` 随仓库提交。
 - `.env` 不提交。
 - 默认 `local_http` embedding 不需要 key；选择 FastGPT/OpenAI-compatible embedding 时再填写 `FASTGPT_EMBEDDING_*`。
-- README 中说明如何把 FastGPT Docker 环境里的 embedding 配置填到 `.env` 或页面模型配置。
+- README 中说明如何把 FastGPT/OpenAI-compatible embedding 配置填到 `.env` 或页面模型配置。
 
-### 13.3 Docker infra 配置
+### 13.3 Docker 服务配置
 
 必须随仓库提交：
 
 - `docker-compose.yml`
 - `Dockerfile`
 - `.env.example`
-- `docker-infra/milvus/embedEtcd.yaml`：仅当 Milvus Compose 服务挂载该配置时提交。
-- `docker-infra/temporal/dynamicconfig/development-sql.yaml`：仅当 Temporal 服务挂载该配置时提交。
-- `docker-infra/minio/create-bucket.sh`：用于初始化 `knowledge-docs` bucket。
-- `docker-infra/langfuse/README.md`：仅记录本项目用到的 Langfuse 初始化说明和默认访问地址。
+- Milvus embedEtcd 配置：仅当 Milvus Compose 服务挂载该配置时提交。
+- Temporal dynamic config：仅当 Temporal 服务挂载该配置时提交。
+- MinIO bucket 初始化脚本：用于初始化 `knowledge-docs` bucket。
+- Langfuse 说明：记录本项目可选 Langfuse 接入方式。
 
 运行数据不提交：
 
@@ -866,9 +856,9 @@ POSTGRES_PASSWORD=postgres
 
 原则：
 
-- 用到的 infra 配置必须提交。
+- 用到的服务配置必须提交。
 - 没用到、没挂载、没有被 README 引用的配置不提交。
-- 默认配置应支持 `./start_mac.sh` 后启动完整 Docker 依赖栈；需要复用外部 docker-infra 时显式使用 `MODE=infra ./start_mac.sh`。
+- 默认配置应支持 `./start_mac.sh` 后启动完整 Docker 依赖栈。
 - `start_mac.sh` / `restart_mac.sh` / `stop_mac.sh` 是宿主机交付入口，当前不纳入自动化验证；容器内 `start.sh` / `restart.sh` / `stop.sh` 随镜像复制并由 Compose 调用。
 
 ## 14. 示例知识库与验收问题
@@ -997,7 +987,7 @@ React/Vite 能更快做出清晰的工作台交互，包括对话状态、引用
 - 创建 `docker-compose.yml`。
 - 创建 `.env.example`。
 - 创建 `config/example.yaml`。
-- 创建实际用到的 `docker-infra/` 配置文件。
+- 创建实际被 Compose 挂载的服务配置文件。
 
 第二阶段：基础服务
 

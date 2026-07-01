@@ -10,7 +10,7 @@ from src.llm.deepseek import DeepSeekClient
 from src.llm.embeddings import EmbeddingClient
 from src.observability.langfuse_client import flush_langfuse, trace_generation
 from src.rag.citations import build_citations
-from src.rag.retriever import Retriever, retrieve_from_documents
+from src.rag.retriever import Retriever, has_context_overlap, retrieve_from_documents
 from src.storage.milvus_store import MilvusChunkStore
 
 
@@ -88,6 +88,17 @@ async def retrieve_chunks(state: AgentState) -> AgentState:
         )
         if not retrieved:
             return {"retrieved": [], "error": "知识库检索暂不可用，请稍后重试。"}
+    if retrieved and not has_context_overlap(state["rewritten_query"], retrieved):
+        AgentLedger().event(
+            state["run_id"],
+            "rag.context_rejected",
+            {
+                "knowledge_base_id": knowledge_base.id,
+                "reason": "low_query_context_overlap",
+                "count": len(retrieved),
+            },
+        )
+        retrieved = []
     AgentLedger().event(
         state["run_id"],
         "rag.retrieved",

@@ -14,7 +14,7 @@
 - Agent 编排：LangGraph
 - 长任务索引：Temporal
 - LLM：DeepSeek OpenAI-compatible API
-- Embedding：默认使用本仓库内置 `/embed` 服务，也支持同 Docker 网络下的外部服务和 FastGPT/OpenAI-compatible endpoint
+- Embedding：默认使用本仓库内置 `/embed` 服务，也支持 FastGPT/OpenAI-compatible endpoint
 - 可观测：Langfuse 可选启用
 - 审计：AgentLedger 本地 SQLite 审计账本
 - Web UI：React + Vite 工作台，在回答中展示引用、run id、trace id 和拒答状态
@@ -67,17 +67,7 @@ Mac/Linux 宿主机执行：
 ./start_mac.sh
 ```
 
-默认 `MODE=standalone`，对方 clone 仓库后不需要本机已有 `docker-infra`，脚本会通过 Docker Compose 启动本项目需要的 MinIO、Milvus、Temporal/Postgres、Embedding、App 和 Worker。
-
-如果开发机已经有可复用的 `docker-infra`，可以显式切到精简模式，只启动本项目 app、worker 和 bucket 初始化任务：
-
-```bash
-MODE=infra ./start_mac.sh
-MODE=infra ./restart_mac.sh
-MODE=infra ./stop_mac.sh
-```
-
-`MODE=infra` 需要外部网络 `infra` 下已有 `minio`、`milvus`、`temporal`、`embedding` 等网络别名；对外提交和验收建议使用默认 `standalone`。
+脚本会通过 Docker Compose 启动本项目需要的 MinIO、Milvus、Temporal/Postgres、Embedding、App 和 Worker。对方 clone 仓库后只需要本机安装 Docker，不需要提前准备其他服务。
 
 说明：`start_mac.sh` / `restart_mac.sh` / `stop_mac.sh` 是 Mac/Linux 宿主机脚本，用于管理 Docker Compose。当前交付版本不把这套宿主机脚本纳入自动化验证，验收时可按实际 Docker 环境执行。
 
@@ -103,12 +93,6 @@ docker compose --profile standalone up -d --build
 
 如果修改了 `.env` 中的 `APP_PORT`，Web UI 端口以实际配置为准。
 
-如果只想复用已有 `docker-infra`，可以直接使用 Compose 精简启动：
-
-```bash
-docker compose up -d --build app worker
-```
-
 ### 3. 页面配置与验证
 
 1. 打开 `http://localhost:18080`。
@@ -128,10 +112,10 @@ docker compose up -d --build app worker
 ## AI 使用说明
 
 - 开发过程使用 AI Coding 工具辅助生成、调整和检查代码，核心架构、技术选型、验收口径和最终修改由人工确认。
-- 运行时 Agent 先通过 Milvus 检索当前知识库，再把命中的上下文交给 DeepSeek 生成答案；没有命中时不调用 LLM，直接返回「知识库中未找到」。
+- 运行时 Agent 先通过 Milvus 检索当前知识库，再把命中的上下文交给 DeepSeek 生成答案；若本地演示环境中向量检索短暂不可用，会降级使用当前知识库文档做关键词召回。没有知识库上下文时不调用 LLM，直接返回「知识库中未找到」。
 - LLM 模型在“模型”菜单维护，必须配置 `base_url`、模型名称和 API Key；默认示例使用 DeepSeek OpenAI-compatible API。
 - Embedding 模型同样在“模型”菜单维护；默认 `local_http` embedding 服务不需要 API Key，FastGPT/OpenAI-compatible embedding endpoint 需要按实际服务填写 API Key 和维度。
-- 回答页会展示引用来源、章节/片段摘要、Milvus 分数、AgentLedger run id 和 Langfuse trace id 或未启用状态，便于核验答案是否来自知识库。
+- 回答页会展示引用来源、章节/片段摘要、检索分数、AgentLedger run id 和 Langfuse trace id 或未启用状态，便于核验答案是否来自知识库。
 
 ## 模型配置
 
@@ -210,7 +194,7 @@ FASTGPT_EMBEDDING_API_KEY=replace-me
 期望结果：
 
 - 知识库内问题返回 DeepSeek 组织后的答案。
-- 回答中展示引用来源、章节、MinIO object key 和 Milvus 分数。
+- 回答中展示引用来源、章节、MinIO object key 和检索分数。
 - 回答中展示 run id、AgentLedger id、Langfuse trace id 或未启用提示。
 - 知识库外问题返回「知识库中未找到」，并显示未调用 LLM。
 

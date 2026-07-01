@@ -2,7 +2,7 @@
 
 本项目默认 `MODE=standalone` 不启动 Langfuse，主流程会降级使用本地 AgentLedger。
 
-如果开发机已有外部 `docker-infra` 中的 Langfuse，可以显式使用 `MODE=infra` 复用：
+如需启用 Langfuse，可在同一 Docker 网络中提供 Langfuse 服务：
 
 - 容器网络别名：`langfuse-web`
 - 应用配置：`LANGFUSE_HOST=http://langfuse-web:3000`
